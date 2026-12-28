@@ -1,0 +1,670 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>راديو مباشر بدون سماعة | إذاعة ماهر المعيقلي وتنبيهات الماتشات</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Cairo', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            night: {
+              950: '#06080E',
+              900: '#0C101A',
+              850: '#111827',
+              800: '#172033',
+            },
+            emeraldPro: {
+              400: '#34D399',
+              500: '#10B981',
+            },
+            gold: {
+              300: '#F5DE98',
+              400: '#E5BF59',
+              500: '#D4A838',
+            },
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0;
+      background-color: #06080E;
+      color: #F4F6FA;
+      font-family: 'Cairo', system-ui, sans-serif;
+      overflow-x: hidden;
+    }
+    body {
+      background-image:
+        radial-gradient(ellipse 65% 45% at 20% 0%, rgba(16, 185, 129, 0.14), transparent 60%),
+        radial-gradient(ellipse 55% 40% at 85% 5%, rgba(212, 168, 56, 0.12), transparent 60%),
+        radial-gradient(ellipse 50% 45% at 50% 100%, rgba(99, 102, 241, 0.08), transparent 60%);
+      min-height: 100vh;
+    }
+    .glass {
+      background: linear-gradient(180deg, rgba(20, 27, 42, 0.90) 0%, rgba(11, 15, 25, 0.96) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+      backdrop-filter: blur(14px);
+    }
+    .glass-gold {
+      background: linear-gradient(135deg, rgba(212, 168, 56, 0.16) 0%, rgba(16, 185, 129, 0.12) 100%);
+      border: 1px solid rgba(212, 168, 56, 0.42);
+      box-shadow: 0 16px 40px rgba(16, 185, 129, 0.12);
+    }
+    .tab-active {
+      background: rgba(16, 185, 129, 0.2);
+      border-color: rgba(52, 211, 153, 0.5);
+      color: #6EE7B7;
+    }
+    .eq-bar {
+      width: 4px;
+      border-radius: 99px;
+      background: linear-gradient(to top, #10B981, #F5DE98);
+      animation: eqBounce 0.9s ease-in-out infinite alternate;
+    }
+    @keyframes eqBounce {
+      from { height: 6px; opacity: 0.6; }
+      to { height: 26px; opacity: 1; }
+    }
+    .eq-paused .eq-bar { animation: none; height: 5px; opacity: 0.35; }
+  </style>
+  <meta name="theme-color" content="#10B981" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="راديو مباشر" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" href="icon.svg" type="image/svg+xml" />
+</head>
+<body class="antialiased pb-28">
+
+  <!-- Header -->
+  <header class="sticky top-0 z-40 border-b border-white/10 bg-night-950/88 backdrop-blur-xl">
+    <div class="max-w-6xl mx-auto px-3 sm:px-6 py-3 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-400 to-teal-600 flex items-center justify-center shadow-lg shadow-emerald-500/20 shrink-0">
+          <i data-lucide="radio" class="w-5 h-5 text-night-950 stroke-[2.4]"></i>
+        </div>
+        <div class="min-w-0">
+          <h1 class="text-base sm:text-lg font-extrabold text-white truncate">راديو مباشر بدون سماعة</h1>
+          <p class="text-[11px] text-slate-400 truncate hidden sm:block">بث مباشر من السبيكر · إذاعة ماهر المعيقلي · تنبيهات الماتشات</p>
+        </div>
+      </div>
+
+      <nav class="flex items-center gap-1.5 sm:gap-2 shrink-0" role="tablist">
+        <button id="nav-radio" type="button" data-tab="radio" class="nav-btn tab-active px-3 sm:px-4 py-2 rounded-xl border border-transparent text-xs sm:text-sm font-bold flex items-center gap-1.5 cursor-pointer whitespace-nowrap">
+          <i data-lucide="radio" class="w-4 h-4"></i>
+          <span>الإذاعات</span>
+        </button>
+        <button id="nav-matches" type="button" data-tab="matches" class="nav-btn px-3 sm:px-4 py-2 rounded-xl border border-transparent text-slate-300 hover:text-white hover:bg-white/5 text-xs sm:text-sm font-bold flex items-center gap-1.5 cursor-pointer whitespace-nowrap">
+          <i data-lucide="trophy" class="w-4 h-4"></i>
+          <span>beIN والماتشات</span>
+        </button>
+        <button id="nav-data" type="button" data-tab="data" class="nav-btn px-3 sm:px-4 py-2 rounded-xl border border-transparent text-slate-300 hover:text-white hover:bg-white/5 text-xs sm:text-sm font-bold flex items-center gap-1.5 cursor-pointer whitespace-nowrap">
+          <i data-lucide="wifi" class="w-4 h-4"></i>
+          <span>الباقة</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="max-w-6xl mx-auto px-3 sm:px-6 py-5 space-y-5">
+
+    <!-- ==================== RADIO TAB ==================== -->
+    <section id="view-radio" class="space-y-5">
+
+      <!-- Special Featured Station: Maher Al-Muaiqly 24/7 -->
+      <div class="glass-gold rounded-2xl p-4 sm:p-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div class="space-y-2 min-w-0">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="px-2.5 py-0.5 rounded-full bg-gold-500/20 text-gold-300 border border-gold-400/40 text-[11px] font-extrabold">⭐ إذاعة مميزة · بث متواصل 24/7</span>
+            <span class="px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 text-[11px] font-bold">خليجية · بدون سماعة</span>
+          </div>
+          <h2 class="text-xl sm:text-2xl font-black text-white">إذاعة الشيخ ماهر المعيقلي (مباشر)</h2>
+          <p class="text-xs sm:text-sm text-slate-300">تلاوات قرآنية مستمرة بصوت الشيخ ماهر المعيقلي بجودة صافية 128 kbps مباشرة من سبيكر موبايلك.</p>
+        </div>
+        <div class="flex items-center gap-2.5 shrink-0">
+          <button id="btn-play-maher" type="button" class="px-5 py-3.5 rounded-2xl bg-gradient-to-l from-emerald-400 to-teal-500 hover:brightness-105 text-night-950 font-black text-sm flex items-center gap-2 shadow-xl shadow-emerald-500/25 transition cursor-pointer">
+            <i data-lucide="play" class="w-5 h-5 fill-current"></i>
+            <span id="btn-play-maher-label">تشغيل الآن</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Filter & Search -->
+      <div class="glass rounded-2xl p-4 flex flex-col lg:flex-row gap-3 items-stretch lg:items-center justify-between">
+        <div class="flex flex-wrap items-center gap-1.5">
+          <button type="button" data-cat="all" class="cat-btn px-3 py-1.5 rounded-xl bg-emerald-500/20 text-emerald-200 border border-emerald-400/40 text-xs font-bold cursor-pointer">الكل</button>
+          <button type="button" data-cat="featured" class="cat-btn px-3 py-1.5 rounded-xl bg-white/5 text-slate-300 border border-white/10 text-xs font-bold cursor-pointer">مميزة</button>
+          <button type="button" data-cat="gulf" class="cat-btn px-3 py-1.5 rounded-xl bg-white/5 text-slate-300 border border-white/10 text-xs font-bold cursor-pointer">خليجية</button>
+          <button type="button" data-cat="quran" class="cat-btn px-3 py-1.5 rounded-xl bg-white/5 text-slate-300 border border-white/10 text-xs font-bold cursor-pointer">قراء القرآن</button>
+          <button type="button" data-cat="fav" class="cat-btn px-3 py-1.5 rounded-xl bg-white/5 text-slate-300 border border-white/10 text-xs font-bold cursor-pointer">المفضلة</button>
+        </div>
+
+        <div class="relative min-w-[220px] flex-1 lg:max-w-sm">
+          <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute right-3 top-1/2 -translate-y-1/2"></i>
+          <input id="search-stations" type="text" placeholder="ابحث عن إذاعة أو قارئ..." class="w-full pr-9 pl-3 py-2 rounded-xl bg-night-950 border border-white/10 text-xs sm:text-sm text-white placeholder:text-slate-500 focus:outline-none focus:border-emerald-400" />
+        </div>
+      </div>
+
+      <!-- Stations Grid -->
+      <div id="stations-status" class="text-[11px] text-slate-400 px-1"></div>
+      <div id="stations-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5"></div>
+    </section>
+
+    <!-- ==================== beIN SPORTS & MATCH ALERTS TAB ==================== -->
+    <section id="view-matches" class="hidden space-y-5">
+      <div class="glass rounded-2xl p-4 sm:p-5 space-y-3 border border-purple-400/25">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-lg sm:text-xl font-extrabold text-white flex items-center gap-2">
+              <i data-lucide="trophy" class="w-5 h-5 text-purple-300"></i>
+              قنوات beIN Sports وتنبيهات الماتشات الأوروبية
+            </h2>
+            <p class="text-xs text-slate-300 mt-1">قنوات beIN Sports مشفّرة ومحمية بحقوق بث رسمية (فلا يمكن تشغيل بثها المجاني داخل التطبيق)، لكن هنا تقدر تضيف معاد أي ماتش أوروبي ويجيلك **تنبيه وإشعار + رنّة** أول ما يبدأ، مع روابط المنصات الرسمية.</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <a href="https://www.tod.tv/" target="_blank" rel="noopener noreferrer" class="px-3.5 py-2 rounded-xl bg-purple-600/30 hover:bg-purple-600/45 border border-purple-400/40 text-xs font-bold text-purple-100">منصة TOD الرسمية ↗</a>
+            <a href="https://www.beinsports.com/ar-mena" target="_blank" rel="noopener noreferrer" class="px-3.5 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-bold text-slate-200">جدول beIN الرسمي ↗</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Channels Quick Directory -->
+      <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5">
+        <div class="glass rounded-xl p-3 text-center">
+          <div class="text-xs font-black text-purple-300">beIN Sports 1</div>
+          <div class="text-[10px] text-slate-400 mt-0.5">دوري أبطال أوروبا</div>
+        </div>
+        <div class="glass rounded-xl p-3 text-center">
+          <div class="text-xs font-black text-purple-300">beIN Sports 2</div>
+          <div class="text-[10px] text-slate-400 mt-0.5">الدوري الإنجليزي</div>
+        </div>
+        <div class="glass rounded-xl p-3 text-center">
+          <div class="text-xs font-black text-purple-300">beIN Sports 3</div>
+          <div class="text-[10px] text-slate-400 mt-0.5">الدوري الإسباني</div>
+        </div>
+        <div class="glass rounded-xl p-3 text-center">
+          <div class="text-xs font-black text-purple-300">beIN Sports 4</div>
+          <div class="text-[10px] text-slate-400 mt-0.5">الدوري الفرنسي</div>
+        </div>
+        <div class="glass rounded-xl p-3 text-center">
+          <div class="text-xs font-black text-purple-300">beIN Sports 5</div>
+          <div class="text-[10px] text-slate-400 mt-0.5">مباريات أوروبية إضافية</div>
+        </div>
+      </div>
+
+      <!-- Add Match Reminder Form -->
+      <div class="glass rounded-2xl p-4 sm:p-5 space-y-3.5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h3 class="text-sm font-extrabold text-white flex items-center gap-2">
+            <i data-lucide="bell-ring" class="w-4 h-4 text-gold-300"></i>
+            أضف تنبيه بمعاد ماتش على شاشة موبايلك
+          </h3>
+          <button id="btn-enable-notif" type="button" class="px-3 py-1.5 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/40 text-xs font-bold text-emerald-200 cursor-pointer">تفعيل إشعارات الشاشة</button>
+        </div>
+        <form id="match-form" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
+          <input id="m-title" type="text" required placeholder="الماتش (مثلاً: ريال مدريد × برشلونة)" class="px-3.5 py-2.5 rounded-xl bg-night-950 border border-white/10 text-xs sm:text-sm text-white placeholder:text-slate-500 focus:outline-none focus:border-emerald-400" />
+          <select id="m-channel" class="px-3 py-2.5 rounded-xl bg-night-950 border border-white/10 text-xs font-bold text-slate-200 focus:outline-none focus:border-emerald-400">
+            <option value="beIN Sports 1">beIN Sports 1</option>
+            <option value="beIN Sports 2">beIN Sports 2</option>
+            <option value="beIN Sports 3">beIN Sports 3</option>
+            <option value="beIN Sports 4">beIN Sports 4</option>
+            <option value="beIN Sports 5">beIN Sports 5</option>
+          </select>
+          <input id="m-time" type="datetime-local" required class="px-3 py-2.5 rounded-xl bg-night-950 border border-white/10 text-xs font-mono text-white focus:outline-none focus:border-emerald-400" />
+          <button type="submit" class="px-4 py-2.5 rounded-xl bg-gradient-to-l from-gold-300 to-gold-500 text-night-950 font-black text-xs sm:text-sm cursor-pointer">حفظ وتفعيل التنبيه</button>
+        </form>
+        <p class="text-[11px] text-slate-400">ملاحظة: إشعار المتصفح يعمل طالما الصفحة مفتوحة في الخلفية أو تم السماح بالإشعارات في Chrome. عند حلول الموعد هيظهر تنبيه على الشاشة مع صوت جرس خفيف.</p>
+      </div>
+
+      <!-- Saved Match Alerts -->
+      <div id="matches-list" class="space-y-2.5"></div>
+    </section>
+
+    <!-- ==================== DATA USAGE CALCULATOR TAB ==================== -->
+    <section id="view-data" class="hidden space-y-5">
+      <div class="glass rounded-2xl p-4 sm:p-5 space-y-4">
+        <h2 class="text-lg sm:text-xl font-extrabold text-white flex items-center gap-2">
+          <i data-lucide="wifi" class="w-5 h-5 text-emerald-300"></i>
+          استهلاك الباقة الحقيقي (عداد مباشر)
+        </h2>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div class="rounded-2xl bg-night-950/90 border border-emerald-500/30 p-4 text-center">
+            <div class="text-xs text-slate-400 font-bold">لو التطبيق مقفول أو متوقف</div>
+            <div class="text-2xl font-black font-mono text-emerald-400 mt-1">0 MB</div>
+            <div class="text-[11px] text-slate-500 mt-1">لا يسحب أي بايت من باقتك</div>
+          </div>
+          <div class="rounded-2xl bg-night-950/90 border border-gold-500/30 p-4 text-center">
+            <div class="text-xs text-slate-400 font-bold">الاستهلاك في جلستك الحالية</div>
+            <div id="live-mb-used" class="text-2xl font-black font-mono text-gold-300 mt-1">0.00 MB</div>
+            <div id="live-bitrate-info" class="text-[11px] text-slate-400 mt-1">متوقف حالياً</div>
+          </div>
+          <div class="rounded-2xl bg-night-950/90 border border-sky-500/30 p-4 text-center">
+            <div class="text-xs text-slate-400 font-bold">متوسط الساعة (الراديو)</div>
+            <div class="text-2xl font-black font-mono text-sky-300 mt-1">28 – 57 MB</div>
+            <div class="text-[11px] text-slate-500 mt-1">حسب جودة المحطة (64 أو 128 kbps)</div>
+          </div>
+        </div>
+
+        <!-- Comparison Table -->
+        <div class="overflow-x-auto">
+          <table class="w-full text-right text-xs sm:text-sm border-collapse">
+            <thead>
+              <tr class="border-b border-white/10 text-slate-400">
+                <th class="py-2.5 px-3 font-bold">نوع البث</th>
+                <th class="py-2.5 px-3 font-bold">في الدقيقة</th>
+                <th class="py-2.5 px-3 font-bold">في الساعة</th>
+                <th class="py-2.5 px-3 font-bold">مقارنة بالباقة</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-white/5">
+              <tr>
+                <td class="py-2.5 px-3 font-bold text-white">التطبيق متوقف / مقفول</td>
+                <td class="py-2.5 px-3 font-mono text-emerald-300">0 MB</td>
+                <td class="py-2.5 px-3 font-mono text-emerald-300">0 MB</td>
+                <td class="py-2.5 px-3 text-slate-300">لا يوجد سحب نهائياً</td>
+              </tr>
+              <tr>
+                <td class="py-2.5 px-3 font-bold text-white">راديو عادي (64 kbps)</td>
+                <td class="py-2.5 px-3 font-mono text-sky-300">~0.48 MB</td>
+                <td class="py-2.5 px-3 font-mono text-sky-300">~28 MB</td>
+                <td class="py-2.5 px-3 text-slate-300">موفّر جداً للباقة</td>
+              </tr>
+              <tr>
+                <td class="py-2.5 px-3 font-bold text-white">إذاعة ماهر المعيقلي (128 kbps)</td>
+                <td class="py-2.5 px-3 font-mono text-gold-300">~0.96 MB</td>
+                <td class="py-2.5 px-3 font-mono text-gold-300">~57 MB</td>
+                <td class="py-2.5 px-3 text-slate-300">جودة عالية وسحب بسيط</td>
+              </tr>
+              <tr>
+                <td class="py-2.5 px-3 font-bold text-white">مشاهدة ماتش HD (فيديو)</td>
+                <td class="py-2.5 px-3 font-mono text-rose-300">~25 – 50 MB</td>
+                <td class="py-2.5 px-3 font-mono text-rose-300">1.5 – 3 GB</td>
+                <td class="py-2.5 px-3 text-rose-200">أعلى بـ 25 إلى 50 مرة من الراديو</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Fixed Bottom Audio Player -->
+  <div class="fixed bottom-0 inset-x-0 z-40 border-t border-emerald-500/20 bg-night-950/94 backdrop-blur-xl">
+    <div class="max-w-6xl mx-auto px-3 sm:px-6 py-2.5 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <button id="player-toggle" type="button" class="w-11 h-11 rounded-full bg-gradient-to-br from-emerald-400 to-teal-500 text-night-950 flex items-center justify-center shrink-0 cursor-pointer shadow-lg shadow-emerald-500/25">
+          <i data-lucide="play" class="w-5 h-5 fill-current"></i>
+        </button>
+        <div id="eq-bars" class="eq-paused hidden sm:flex items-end gap-1 h-7 shrink-0">
+          <span class="eq-bar" style="animation-delay:0s"></span>
+          <span class="eq-bar" style="animation-delay:0.2s"></span>
+          <span class="eq-bar" style="animation-delay:0.4s"></span>
+          <span class="eq-bar" style="animation-delay:0.15s"></span>
+        </div>
+        <div class="min-w-0">
+          <div id="player-title" class="text-xs sm:text-sm font-extrabold text-white truncate">اختر إذاعة للتشغيل بدون سماعة</div>
+          <div id="player-sub" class="text-[11px] text-slate-400 truncate">0.00 MB مُستهلكة في الجلسة</div>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <select id="sleep-timer" class="px-2.5 py-1.5 rounded-xl bg-night-900 border border-white/10 text-[11px] font-bold text-slate-200 focus:outline-none">
+          <option value="0">مؤقت النوم: إيقاف</option>
+          <option value="15">بعد 15 دقيقة</option>
+          <option value="30">بعد 30 دقيقة</option>
+          <option value="60">بعد ساعة</option>
+        </select>
+        <input id="volume-slider" type="range" min="0" max="1" step="0.05" value="0.9" class="hidden sm:block w-20 accent-emerald-400 cursor-pointer" aria-label="مستوى الصوت" />
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast-container" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 flex flex-col gap-2 items-center pointer-events-none px-4 w-full max-w-md"></div>
+
+  <script>
+    const BUILTIN_STATIONS = [
+      { id: 'maher-247', name: 'إذاعة الشيخ ماهر المعيقلي (24 ساعة)', cat: 'featured', region: 'gulf', bitrate: 128, url: 'https://backup.qurango.net/radio/maher', desc: 'بث مباشر متواصل بصوت الشيخ ماهر المعيقلي — بدون سماعة' },
+      { id: 'nasser-247', name: 'إذاعة الشيخ ناصر القطامي (24 ساعة)', cat: 'featured', region: 'gulf', bitrate: 128, url: 'https://qurango.net/radio/nasser_alqatami', desc: 'تلاوات خاشعة ومتواصلة بصوت الشيخ ناصر القطامي — بث مباشر بدون سماعة' },
+      { id: 'hala-fm', name: 'هلا إف إم (Hala FM الخليجية)', cat: 'gulf', region: 'gulf', bitrate: 64, url: 'https://listen-halafm.sharp-stream.com/halafmlow.mp3', desc: 'منوعات خليجية وعربية مباشرة · موفرة جداً للباقة' },
+      { id: 'abdulbasit-radio', name: 'إذاعة الشيخ عبد الباسط عبد الصمد', cat: 'quran', region: 'egypt', bitrate: 64, url: 'https://radio.mp3islam.com/listen/abdulbasit/radio.mp3', desc: 'تلاوات مجودة ومرتلة خالدة بجودة نقية 64 kbps' },
+    ];
+
+    const state = {
+      stations: [...BUILTIN_STATIONS],
+      activeCat: 'all',
+      search: '',
+      currentStation: BUILTIN_STATIONS[0],
+      isPlaying: false,
+      favs: loadLS('radio_favs', ['maher-247']),
+      matches: loadLS('match_alerts', []),
+      bytesUsed: 0,
+    };
+
+    const audio = new Audio();
+    audio.preload = 'none';
+    audio.volume = 0.9;
+
+    let meterTimer = null;
+    let sleepTimeout = null;
+    let matchCheckTimer = null;
+
+    function $(id) { return document.getElementById(id); }
+
+    function loadLS(k, fallback) {
+      try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : fallback; } catch (e) { return fallback; }
+    }
+    function saveLS(k, val) {
+      try { localStorage.setItem(k, JSON.stringify(val)); } catch (e) {}
+    }
+
+    function showToast(msg, type = 'ok') {
+      const c = $('toast-container');
+      const el = document.createElement('div');
+      const map = {
+        ok: 'bg-night-900/95 border-emerald-500/45 text-emerald-200',
+        warn: 'bg-night-900/95 border-gold-500/45 text-gold-200',
+        err: 'bg-night-900/95 border-rose-500/45 text-rose-200',
+      };
+      el.className = `px-4 py-2.5 rounded-xl border text-xs sm:text-sm font-bold shadow-2xl ${map[type] || map.ok}`;
+      el.textContent = msg;
+      c.appendChild(el);
+      setTimeout(() => { el.remove(); }, 3000);
+    }
+
+    function switchTab(tab) {
+      ['radio', 'matches', 'data'].forEach((t) => {
+        $(`view-${t}`).classList.toggle('hidden', t !== tab);
+        const btn = $(`nav-${t}`);
+        if (t === tab) { btn.classList.add('tab-active'); btn.classList.remove('text-slate-300'); }
+        else { btn.classList.remove('tab-active'); btn.classList.add('text-slate-300'); }
+      });
+    }
+
+    function updatePlayerUI() {
+      const s = state.currentStation;
+      $('player-title').textContent = s ? s.name : 'اختر إذاعة للتشغيل';
+      const mb = (state.bytesUsed / (1024 * 1024)).toFixed(2);
+      $('player-sub').textContent = state.isPlaying
+        ? `يعمل الآن · ${s.bitrate || 64} kbps · ${mb} MB`
+        : `متوقف · ${mb} MB مُستهلكة في الجلسة`;
+      $('live-mb-used').textContent = `${mb} MB`;
+      $('live-bitrate-info').textContent = state.isPlaying ? `شغال بجودة ${s.bitrate || 64} kbps` : 'متوقف حالياً (0 MB/ساعة)';
+      $('eq-bars').classList.toggle('eq-paused', !state.isPlaying);
+      $('player-toggle').innerHTML = `<i data-lucide="${state.isPlaying ? 'pause' : 'play'}" class="w-5 h-5 fill-current"></i>`;
+      const maherPlaying = state.isPlaying && state.currentStation && state.currentStation.id === 'maher-247';
+      $('btn-play-maher-label').textContent = maherPlaying ? 'إيقاف مؤقت' : 'تشغيل الآن';
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function startDataMeter() {
+      clearInterval(meterTimer);
+      meterTimer = setInterval(() => {
+        if (!state.isPlaying) return;
+        const kbps = (state.currentStation && state.currentStation.bitrate) || 64;
+        state.bytesUsed += (kbps * 1000) / 8; // bytes per second
+        updatePlayerUI();
+      }, 1000);
+    }
+
+    function playStation(station) {
+      if (!station || !station.url) return;
+      if (state.isPlaying && state.currentStation && state.currentStation.id === station.id) {
+        audio.pause();
+        state.isPlaying = false;
+        clearInterval(meterTimer);
+        updatePlayerUI();
+        renderStations();
+        return;
+      }
+      state.currentStation = station;
+      audio.src = station.url;
+      audio.play().then(() => {
+        state.isPlaying = true;
+        startDataMeter();
+        updatePlayerUI();
+        renderStations();
+        showToast(`يعمل الآن: ${station.name}`, 'ok');
+      }).catch(() => {
+        state.isPlaying = false;
+        updatePlayerUI();
+        showToast('تعذر الاتصال بالمحطة مؤقتاً — جرّب محطة تانية أو تأكد من الإنترنت', 'err');
+      });
+    }
+
+    function renderStations() {
+      const q = state.search.trim().toLowerCase();
+      const filtered = state.stations.filter((st) => {
+        if (state.activeCat === 'fav' && !state.favs.includes(st.id)) return false;
+        if (state.activeCat === 'featured' && st.cat !== 'featured') return false;
+        if (state.activeCat === 'gulf' && st.region !== 'gulf') return false;
+        if (state.activeCat === 'quran' && st.cat !== 'quran' && st.id !== 'maher-247') return false;
+        if (q && !`${st.name} ${st.desc}`.toLowerCase().includes(q)) return false;
+        return true;
+      });
+      $('stations-status').textContent = `عرض ${filtered.length} إذاعة متاحة للبث المباشر بدون سماعة`;
+      const grid = $('stations-grid');
+      if (!filtered.length) {
+        grid.innerHTML = `<div class="col-span-full glass rounded-2xl p-8 text-center text-sm text-slate-400">مفيش إذاعة مطابقة للبحث ده.</div>`;
+        return;
+      }
+      grid.innerHTML = filtered.map((st) => {
+        const playing = state.isPlaying && state.currentStation && state.currentStation.id === st.id;
+        const isFav = state.favs.includes(st.id);
+        return `
+          <div class="glass rounded-2xl p-4 flex flex-col justify-between gap-3 ${playing ? 'ring-2 ring-emerald-400/70' : 'hover:border-emerald-400/35'} transition">
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0">
+                <span class="inline-block text-[10px] font-bold px-2 py-0.5 rounded-full ${st.region === 'gulf' ? 'bg-gold-500/15 text-gold-300' : 'bg-emerald-500/15 text-emerald-300'}">${st.region === 'gulf' ? 'خليجية' : 'عربية'} · ${st.bitrate} kbps</span>
+                <h3 class="text-sm font-extrabold text-white mt-1.5 line-clamp-1">${escapeHtml(st.name)}</h3>
+                <p class="text-[11px] text-slate-400 mt-0.5 line-clamp-2">${escapeHtml(st.desc)}</p>
+              </div>
+              <button type="button" data-fav-id="${st.id}" class="text-lg leading-none cursor-pointer shrink-0 ${isFav ? 'text-gold-300' : 'text-slate-600 hover:text-slate-300'}" title="مفضلة">★</button>
+            </div>
+            <button type="button" data-play-id="${st.id}" class="w-full py-2.5 rounded-xl text-xs font-extrabold cursor-pointer transition ${playing ? 'bg-emerald-500 text-night-950' : 'bg-white/5 hover:bg-emerald-500/20 text-white border border-white/10'}">
+              ${playing ? '⏸ إيقاف مؤقت' : '▶ تشغيل مباشر'}
+            </button>
+          </div>
+        `;
+      }).join('');
+
+      grid.querySelectorAll('[data-play-id]').forEach((b) => {
+        b.addEventListener('click', () => {
+          const st = state.stations.find((x) => x.id === b.dataset.playId);
+          if (st) playStation(st);
+        });
+      });
+      grid.querySelectorAll('[data-fav-id]').forEach((b) => {
+        b.addEventListener('click', () => {
+          const id = b.dataset.favId;
+          if (state.favs.includes(id)) state.favs = state.favs.filter((x) => x !== id);
+          else state.favs.push(id);
+          saveLS('radio_favs', state.favs);
+          renderStations();
+        });
+      });
+    }
+
+    async function loadMoreArabicRadios() {
+      try {
+        const res = await fetch('https://mp3quran.net/api/v3/radios?language=ar');
+        if (!res.ok) return;
+        const data = await res.json();
+        const radios = (data && data.radios) || [];
+        const added = [];
+        radios.slice(0, 45).forEach((r) => {
+          if (!r.url || !r.url.startsWith('https://')) return;
+          if (r.url.includes('maher') || r.url.includes('nasser_alqatami')) return; // already pinned at top!
+          added.push({
+            id: `mp3q_${r.id}`,
+            name: r.name,
+            cat: 'quran',
+            region: 'arabic',
+            bitrate: 128,
+            url: r.url,
+            desc: 'بث مباشر متواصل للقرآن الكريم والتلاوات العطرة',
+          });
+        });
+        if (added.length) {
+          state.stations = [...BUILTIN_STATIONS, ...added];
+          renderStations();
+        }
+      } catch (e) {
+        // Keep verified built-in stations silently
+      }
+    }
+
+    /* ---------------- Match Alerts (beIN Schedule + Browser Notification) ---------------- */
+    function renderMatches() {
+      const box = $('matches-list');
+      if (!state.matches.length) {
+        box.innerHTML = `<div class="glass rounded-2xl p-6 text-center text-xs sm:text-sm text-slate-400">مفيش تنبيهات ماتشات مضافة حالياً — أضف أي ماتش بالأعلى وهنبهك أول ما يبدأ.</div>`;
+        return;
+      }
+      const now = Date.now();
+      box.innerHTML = state.matches.sort((a, b) => a.ts - b.ts).map((m) => {
+        const diffMin = Math.round((m.ts - now) / 60000);
+        const countdown = diffMin > 0 ? `بعد ${diffMin} دقيقة` : m.notified ? 'تم التنبيه ✓' : 'بدأ الآن!';
+        return `
+          <div class="glass rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <div class="flex flex-wrap items-center gap-2">
+                <h4 class="text-sm font-extrabold text-white">${escapeHtml(m.title)}</h4>
+                <span class="px-2 py-0.5 rounded-full bg-purple-500/20 text-purple-200 border border-purple-400/30 text-[10px] font-bold">${escapeHtml(m.channel)}</span>
+              </div>
+              <p class="text-[11px] text-slate-400 mt-1">${new Date(m.ts).toLocaleString('ar-EG', { dateStyle: 'medium', timeStyle: 'short' })} · <span class="text-gold-300 font-bold">${countdown}</span></p>
+            </div>
+            <button type="button" data-del-match="${m.id}" class="px-3 py-1.5 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/30 text-xs font-bold text-rose-300 cursor-pointer self-start sm:self-auto">حذف</button>
+          </div>
+        `;
+      }).join('');
+      box.querySelectorAll('[data-del-match]').forEach((b) => {
+        b.addEventListener('click', () => {
+          state.matches = state.matches.filter((x) => x.id !== b.dataset.delMatch);
+          saveLS('match_alerts', state.matches);
+          renderMatches();
+        });
+      });
+    }
+
+    function playAlertChime() {
+      try {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        const ctx = new AC();
+        [523.25, 659.25, 783.99].forEach((freq, i) => {
+          const osc = ctx.createOscillator();
+          const g = ctx.createGain();
+          osc.frequency.value = freq;
+          g.gain.setValueAtTime(0.15, ctx.currentTime + i * 0.16);
+          g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i * 0.16 + 0.45);
+          osc.connect(g); g.connect(ctx.destination);
+          osc.start(ctx.currentTime + i * 0.16);
+          osc.stop(ctx.currentTime + i * 0.16 + 0.5);
+        });
+      } catch (e) {}
+    }
+
+    function checkMatchAlerts() {
+      const now = Date.now();
+      let changed = false;
+      state.matches.forEach((m) => {
+        if (!m.notified && now >= m.ts) {
+          m.notified = true;
+          changed = true;
+          playAlertChime();
+          showToast(`⚽ بدأ الآن: ${m.title} على ${m.channel}`, 'warn');
+          if ('Notification' in window && Notification.permission === 'granted') {
+            try { new Notification(`بدأ الماتش الآن: ${m.title}`, { body: `القناة: ${m.channel}` }); } catch (e) {}
+          }
+        }
+      });
+      if (changed) { saveLS('match_alerts', state.matches); renderMatches(); }
+    }
+
+    function escapeHtml(s) {
+      return String(s || '').replace(/[&<>"']/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+    }
+
+    function init() {
+      document.querySelectorAll('.nav-btn').forEach((b) => b.addEventListener('click', () => switchTab(b.dataset.tab)));
+      $('btn-play-maher').addEventListener('click', () => playStation(BUILTIN_STATIONS[0]));
+      $('player-toggle').addEventListener('click', () => playStation(state.currentStation || BUILTIN_STATIONS[0]));
+      $('volume-slider').addEventListener('input', (e) => { audio.volume = Number(e.target.value); });
+
+      $('sleep-timer').addEventListener('change', (e) => {
+        clearTimeout(sleepTimeout);
+        const mins = Number(e.target.value);
+        if (mins > 0) {
+          sleepTimeout = setTimeout(() => {
+            audio.pause(); state.isPlaying = false; clearInterval(meterTimer); updatePlayerUI(); renderStations();
+            showToast('تم إيقاف الراديو تلقائياً (مؤقت النوم)', 'warn');
+          }, mins * 60000);
+          showToast(`تم ضبط مؤقت النوم بعد ${mins} دقيقة`, 'ok');
+        }
+      });
+
+      document.querySelectorAll('.cat-btn').forEach((b) => {
+        b.addEventListener('click', () => {
+          state.activeCat = b.dataset.cat;
+          document.querySelectorAll('.cat-btn').forEach((x) => {
+            x.className = x === b
+              ? 'cat-btn px-3 py-1.5 rounded-xl bg-emerald-500/20 text-emerald-200 border border-emerald-400/40 text-xs font-bold cursor-pointer'
+              : 'cat-btn px-3 py-1.5 rounded-xl bg-white/5 text-slate-300 border border-white/10 text-xs font-bold cursor-pointer';
+          });
+          renderStations();
+        });
+      });
+
+      $('search-stations').addEventListener('input', (e) => { state.search = e.target.value; renderStations(); });
+
+      $('btn-enable-notif').addEventListener('click', async () => {
+        if (!('Notification' in window)) {
+          showToast('المتصفح لا يدعم الإشعارات المنبثقة — هيشتغل التنبيه الصوتي جوه التطبيق', 'warn');
+          return;
+        }
+        const perm = await Notification.requestPermission();
+        showToast(perm === 'granted' ? 'تم تفعيل إشعارات الشاشة بنجاح!' : 'تم رفض صلاحية الإشعارات', perm === 'granted' ? 'ok' : 'err');
+      });
+
+      $('match-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const title = $('m-title').value.trim();
+        const channel = $('m-channel').value;
+        const ts = new Date($('m-time').value).getTime();
+        if (!title || isNaN(ts)) return;
+        state.matches.push({ id: `m_${Date.now()}`, title, channel, ts, notified: false });
+        saveLS('match_alerts', state.matches);
+        $('m-title').value = '';
+        renderMatches();
+        showToast('تم حفظ تنبيه الماتش بنجاح!', 'ok');
+      });
+
+      renderStations();
+      renderMatches();
+      updatePlayerUI();
+      if (window.lucide) lucide.createIcons();
+      loadMoreArabicRadios();
+      matchCheckTimer = setInterval(checkMatchAlerts, 15000);
+    }
+
+    window.addEventListener('load', init);
+  </script>
+</body>
+</html>

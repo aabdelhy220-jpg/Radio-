@@ -1,0 +1,19 @@
+{
+  "name": "راديو مباشر بدون سماعة",
+  "short_name": "راديو مباشر",
+  "description": "إذاعة الشيخ ماهر المعيقلي وناصر القطامي وإذاعات القرآن مباشرة بدون سماعة",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#06080E",
+  "theme_color": "#10B981",
+  "lang": "ar",
+  "dir": "rtl",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
